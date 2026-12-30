@@ -31,6 +31,24 @@ class TruncateTest extends TestCase {
 	}
 
 	/**
+	 * HTML コメントは文字数に数えず、途中で切られない（閉じられていない
+	 * コメントで後続のページ内容が隠れないこと）。
+	 */
+	public function test_comment_is_not_cut(): void {
+		Functions\when( 'wp_strip_all_tags' )->alias(
+			function ( $text ) {
+				return strip_tags( preg_replace( '/<!--.*?-->/s', '', $text ) );
+			}
+		);
+		$result = next_title_trim_count_truncate( '<!-- aaaaaaaaaaaaaaaaaaaa -->あいうえおかきくけこ', 5 );
+		$this->assertSame( '<!-- aaaaaaaaaaaaaaaaaaaa -->あいうえお…', $result );
+
+		$result = next_title_trim_count_truncate( 'あいうえおかきくけこ<!-- a > b -->さしすせそ', 5 );
+		$this->assertSame( 'あいうえお…', $result );
+		$this->assertStringNotContainsString( '<!--', $result );
+	}
+
+	/**
 	 * 既存 style 属性の先頭に CSS が追記される。
 	 */
 	public function test_inject_style_prepends_to_existing(): void {
