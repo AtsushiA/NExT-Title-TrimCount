@@ -1,6 +1,6 @@
 {
   "name": "next-title-trim-count",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "タイトル・見出しブロックに文字数制限を追加するWordPressプラグイン",
   "scripts": {
     "build": "wp-scripts build",
