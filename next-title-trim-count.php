@@ -165,7 +165,8 @@ function next_title_trim_count_truncate( $html, $limit ) {
 	$tag_stack = array();
 
 	// HTML をタグとテキストノードに分割
-	$parts = preg_split( '/(<[^>]+>)/u', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	// コメントは内部に「>」を含み得るため、通常のタグより先に丸ごと切り出す。
+	$parts = preg_split( '/(<!--.*?-->|<[^>]+>)/su', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
 
 	foreach ( $parts as $part ) {
 		// HTML タグの処理
@@ -187,6 +188,17 @@ function next_title_trim_count_truncate( $html, $limit ) {
 				array_pop( $tag_stack );
 			}
 
+			continue;
+		}
+
+		// コメント・DOCTYPE・処理命令などの要素以外のマークアップ。
+		// テキストとして数えて途中で切ると、閉じられていない「<!--」が残り
+		// 後続のページ内容がすべてコメントアウトされてしまうため、
+		// 文字数には数えず、トリム前なら丸ごと出力し、トリム後は捨てる。
+		if ( preg_match( '/^<[!?].*>$/su', $part ) ) {
+			if ( ! $truncated ) {
+				$result .= $part;
+			}
 			continue;
 		}
 
